@@ -1,4 +1,5 @@
-import {ToggleFullscreen, GetVersion} from "../wailsjs/go/main/App";
+import {ToggleFullscreen, GetVersion} from "../bindings/clock-dashboard/app";
+import {Application} from "@wailsio/runtime";
 import {Fullscreen, LogOut, Save, X} from "lucide-react";
 import {useState, useEffect} from "react";
 
@@ -78,7 +79,7 @@ const Settings = ({settings: propSettings, onUpdate, onClose}) => {
                         Toggle Fullscreen
                     </button>
 
-                    <button type="button" className="ms-auto danger text-xs px-1.5" onClick={() => window.runtime.Quit()}>
+                    <button type="button" className="ms-auto danger text-xs px-1.5" onClick={() => Application.Quit()}>
                         <LogOut size="1.5em" className="me-2 -mt-0.5" />
                         Exit
                     </button>

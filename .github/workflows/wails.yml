@@ -61,16 +61,8 @@ jobs:
         run: |
           sudo apt-get -yq update
           DISTRO=$(lsb_release -rs) # Get the distribution version (e.g., "22.04", "24.04")
-          if [[ "$DISTRO" == "20.04" ]]; then
-            sudo apt-get -yq install libgtk-3-0 libwebkit2gtk-4.0-dev gcc-aarch64-linux-gnu
-          elif [[ "$DISTRO" == "22.04" ]]; then
-            sudo apt-get -yq install libgtk-3-0 libwebkit2gtk-4.0-dev gcc-aarch64-linux-gnu
-          elif [[ "$DISTRO" == "24.04" ]]; then
-            sudo apt-get -yq install libgtk-3-0 libwebkit2gtk-4.1-dev gcc-aarch64-linux-gnu
-          else
-            echo "Unsupported Linux distribution: $DISTRO"
-            exit 1 # Fail the workflow if the distribution is not supported
-          fi
+          # Wails v3 builds against GTK3 + WebKitGTK 4.1
+          sudo apt-get -yq install build-essential pkg-config libgtk-3-dev libwebkit2gtk-4.1-dev
           echo "DISTRO=$DISTRO" >> "$GITHUB_OUTPUT"
         shell: bash
 
@@ -79,7 +71,7 @@ jobs:
         with:
           check-latest: true
           cache-dependency-path: 'go.sum'
-          go-version: '1.23'
+          go-version-file: 'go.mod'
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -87,7 +79,8 @@ jobs:
           node-version: '22.x'
 
       - name: Install Wails CLI
-        run: go install github.com/wailsapp/wails/v2/cmd/wails@latest
+        shell: bash
+        run: go install github.com/wailsapp/wails/v3/cmd/wails3@$(go list -m -f '{{.Version}}' github.com/wailsapp/wails/v3)
 
       - name: Wails Build
         shell: bash
@@ -96,12 +89,13 @@ jobs:
           BIN_NAME: ${{ steps.vars.outputs.bin_name }}
           GOOS: ${{ steps.vars.outputs.goos }}
           GOARCH: ${{ steps.vars.outputs.goarch }}
-          # Optional build tags (if needed, e.g., webkit2_41)
-          BUILD_TAGS: ""
+          # Extra comma-separated build tags. Linux uses GTK3/WebKitGTK 4.1 (v3 defaults to GTK4, unavailable on 22.04)
+          EXTRA_TAGS: ${{ runner.os == 'Linux' && 'gtk3' || '' }}
         run: |
           export PATH=$PATH:$(go env GOPATH)/bin
           echo "Building for $GOOS/$GOARCH"
-          wails build -tags "$BUILD_TAGS" -ldflags="-X 'main.version=${{ steps.vars.outputs.tag }}'" -o "${{ steps.vars.outputs.bin_name }}"
+          wails3 build GOOS="$GOOS" ARCH="$GOARCH" EXTRA_TAGS="$EXTRA_TAGS" APP_NAME="$APP_NAME" VERSION="${{ steps.vars.outputs.tag }}"
+          test -f "bin/${BIN_NAME}" || { echo "Expected build output bin/${BIN_NAME} not found"; ls -la bin; exit 1; }
 
       - name: Rename binary
         shell: bash
@@ -111,11 +105,10 @@ jobs:
           GOOS: ${{ steps.vars.outputs.goos }}
           GOARCH: ${{ steps.vars.outputs.goarch }}
         run: |
-          ls -la build
-          ls -la build/bin
+          ls -la bin
 
           mkdir -p out
-          mv build/bin/${BIN_NAME} ./out/${BIN_NAME}
+          mv bin/${BIN_NAME} ./out/${BIN_NAME}
           ZIP_NAME="${APP_NAME}_${GOOS}_${GOARCH}.zip"
 
           echo "zip_name=$ZIP_NAME" >> $GITHUB_ENV

@@ -5,3 +5,8 @@ build/bin
 node_modules
 frontend/node_modules
 frontend/dist
+# Wails v3
+.task
+bin
+build/linux/appimage/build
+build/windows/nsis/MicrosoftEdgeWebview2Setup.exe

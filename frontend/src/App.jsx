@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react';
-import {GetSettings, SetSettings as SetBackendSettings, CheckForUpdates} from "../wailsjs/go/main/App";
+import {GetSettings, SetSettings as SetBackendSettings, CheckForUpdates} from "../bindings/clock-dashboard/app";
 import Clock from './clock';
 import {CurrentConditions, HourlyForecast, DailyForecast} from './weather';
 import useWeather from './useWeather';

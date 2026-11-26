@@ -4,34 +4,36 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"github.com/blang/semver"
-	"github.com/rhysd/go-github-selfupdate/selfupdate"
-	"github.com/wailsapp/wails/v2/pkg/runtime"
 	"log"
 	"os"
 	"os/exec"
 	"path"
 	"regexp"
+	"runtime"
+
+	"github.com/blang/semver"
+	"github.com/rhysd/go-github-selfupdate/selfupdate"
+	"github.com/wailsapp/wails/v3/pkg/application"
 )
 
 type AppSettings struct {
-	FirstRun bool `json:"first_run"`
-	OledMode bool `json:"oled_mode"`
-	Lat    float64 `json:"lat"`
-	Lon    float64 `json:"lon"`
-	Locale string  `json:"locale"`
-	TempUnit string `json:"temp_unit"`
-	ClockType string `json:"clock_type"`
-	Fullscreen bool `json:"fullscreen"`
-	CalendarApiKey string `json:"google_calendar_api_key"`
-	CalendarsList []string `json:"google_calendars_list"`
+	FirstRun       bool     `json:"first_run"`
+	OledMode       bool     `json:"oled_mode"`
+	Lat            float64  `json:"lat"`
+	Lon            float64  `json:"lon"`
+	Locale         string   `json:"locale"`
+	TempUnit       string   `json:"temp_unit"`
+	ClockType      string   `json:"clock_type"`
+	Fullscreen     bool     `json:"fullscreen"`
+	CalendarApiKey string   `json:"google_calendar_api_key"`
+	CalendarsList  []string `json:"google_calendars_list"`
 }
 
 // App struct
 type App struct {
-	ctx      context.Context
+	window   *application.WebviewWindow
 	settings AppSettings
-	version string
+	version  string
 }
 
 // NewApp creates a new App application struct
@@ -52,8 +54,7 @@ func (a *App) restart() error {
 	}
 
 	var cmd *exec.Cmd
-	env := runtime.Environment(a.ctx)
-	switch env.Platform {
+	switch runtime.GOOS {
 	case "windows":
 		cmd = exec.Command("cmd", "/C", "start", "", execPath)
 	default:
@@ -71,73 +72,70 @@ func (a *App) restart() error {
 	return nil
 }
 func (a *App) doSelfUpdate() {
-    v, err := semver.Parse(a.version)
+	v, err := semver.Parse(a.version)
 	if err != nil {
 		log.Printf("Could not parse version string '%s'\n", a.version)
 		return
 	}
 
-    latest, err := selfupdate.UpdateSelf(v, "IlanF/clock-dashboard")
-    if err != nil {
-        log.Println("Binary update failed:", err)
-        return
-    }
-    if latest.Version.Equals(v) {
-        // latest version is the same as current version. It means current binary is up to date.
-        log.Println("Current binary is the latest version", a.version)
+	latest, err := selfupdate.UpdateSelf(v, "IlanF/clock-dashboard")
+	if err != nil {
+		log.Println("Binary update failed:", err)
+		return
+	}
+	if latest.Version.Equals(v) {
+		// latest version is the same as current version. It means current binary is up to date.
+		log.Println("Current binary is the latest version", a.version)
 
-//		_, _ = runtime.MessageDialog(a.ctx, runtime.MessageDialogOptions{
-//			Type:          runtime.InfoDialog,
-//			Title:         "Automatic Update",
-//			Message:       fmt.Sprintf("Current binary is the latest version %s.", a.version),
-//		})
+		//		_, _ = runtime.MessageDialog(a.ctx, runtime.MessageDialogOptions{
+		//			Type:          runtime.InfoDialog,
+		//			Title:         "Automatic Update",
+		//			Message:       fmt.Sprintf("Current binary is the latest version %s.", a.version),
+		//		})
 
 		return
-    }
+	}
 
 	log.Println("Successfully updated to version", latest.Version)
 	log.Println("Release note:\n", latest.ReleaseNotes)
 
-	_, _ = runtime.MessageDialog(a.ctx, runtime.MessageDialogOptions{
-		Type:          runtime.InfoDialog,
-		Title:         "Automatic Update",
-		Message:       fmt.Sprintf("Successfully updated to version %s.\nApplication will now restart.", latest.Version.String()),
-	})
+	application.Get().Dialog.Info().
+		SetTitle("Automatic Update").
+		SetMessage(fmt.Sprintf("Successfully updated to version %s.\nApplication will now restart.", latest.Version.String())).
+		Show()
 
 	err = a.restart()
 	if err != nil {
-		_, _ = runtime.MessageDialog(a.ctx, runtime.MessageDialogOptions{
-			Type:          runtime.ErrorDialog,
-			Title:         "Application Restart Failed",
-			Message:       fmt.Sprintf("Could not restart the application:\n%s\nPlease exit the application and launch it again.", err.Error()),
-		})
+		application.Get().Dialog.Error().
+			SetTitle("Application Restart Failed").
+			SetMessage(fmt.Sprintf("Could not restart the application:\n%s\nPlease exit the application and launch it again.", err.Error())).
+			Show()
 	}
 }
 
-// startup is called when the app starts. The context is saved
-// so we can call the runtime methods
-func (a *App) startup(ctx context.Context) {
-	a.ctx = ctx
-
+// ServiceStartup is called by Wails when the application starts
+func (a *App) ServiceStartup(ctx context.Context, options application.ServiceOptions) error {
 	// set default settings
 	a.settings = AppSettings{
-		FirstRun: true,
-		OledMode: false,
-		Lat:    0,
-		Lon:    0,
-		Locale: "en",
-		TempUnit: "c",
-		ClockType: "24",
-		Fullscreen: false,
+		FirstRun:       true,
+		OledMode:       false,
+		Lat:            0,
+		Lon:            0,
+		Locale:         "en",
+		TempUnit:       "c",
+		ClockType:      "24",
+		Fullscreen:     false,
 		CalendarApiKey: "",
-		CalendarsList: make([]string, 0),
+		CalendarsList:  make([]string, 0),
 	}
 
 	a.LoadSettings()
 
-	if a.settings.Fullscreen {
-		runtime.WindowFullscreen(a.ctx)
+	if a.settings.Fullscreen && a.window != nil {
+		a.window.Fullscreen()
 	}
+
+	return nil
 }
 
 func (a *App) CheckForUpdates() {
@@ -164,19 +162,18 @@ func (a *App) SetSettings(newSettings string) string {
 func (a *App) LoadSettings() {
 	defer func() {
 		if err := recover(); err != nil {
-			_, _ = runtime.MessageDialog(a.ctx, runtime.MessageDialogOptions{
-				Type:          runtime.ErrorDialog,
-				Title:         "Application Error",
-				Message:       fmt.Sprint(err),
-			})
+			application.Get().Dialog.Error().
+				SetTitle("Application Error").
+				SetMessage(fmt.Sprint(err)).
+				Show()
 
-			runtime.Quit(a.ctx)
+			application.Get().Quit()
 		}
 	}()
 
 	homeDir, err := os.UserHomeDir()
 	if err != nil {
-		panic("Error opening config directory: "+err.Error())
+		panic("Error opening config directory: " + err.Error())
 	}
 
 	configPath := path.Join(homeDir, ".config", "clock-dashboard.json")
@@ -189,7 +186,7 @@ func (a *App) LoadSettings() {
 		_ = configFile.Close()
 	}(configFile)
 	if err != nil {
-		panic("Error opening config file: "+err.Error())
+		panic("Error opening config file: " + err.Error())
 	}
 
 	jsonParser := json.NewDecoder(configFile)
@@ -205,7 +202,7 @@ func (a *App) LoadSettings() {
 		}(configFile)
 
 		if err != nil {
-			panic("Error decoding app config: "+err.Error())
+			panic("Error decoding app config: " + err.Error())
 		}
 	}
 }
@@ -213,7 +210,7 @@ func (a *App) LoadSettings() {
 func (a *App) SaveSettings() {
 	homeDir, err := os.UserHomeDir()
 	if err != nil {
-		panic("Error opening config directory: "+err.Error())
+		panic("Error opening config directory: " + err.Error())
 	}
 
 	configPath := path.Join(homeDir, ".config", "clock-dashboard.json")
@@ -222,22 +219,26 @@ func (a *App) SaveSettings() {
 		_ = configFile.Close()
 	}(configFile)
 	if err != nil {
-		panic("Error opening config file: "+err.Error())
+		panic("Error opening config file: " + err.Error())
 	}
 
 	encoder := json.NewEncoder(configFile)
 	err = encoder.Encode(a.settings)
 	if err != nil {
-		panic("Error saving config file: "+err.Error())
+		panic("Error saving config file: " + err.Error())
 	}
 }
 
 func (a *App) ToggleFullscreen() {
-	if runtime.WindowIsFullscreen(a.ctx) {
-		runtime.WindowUnfullscreen(a.ctx)
+	if a.window == nil {
+		return
+	}
+
+	if a.window.IsFullscreen() {
+		a.window.UnFullscreen()
 		a.settings.Fullscreen = false
 	} else {
-		runtime.WindowFullscreen(a.ctx)
+		a.window.Fullscreen()
 		a.settings.Fullscreen = true
 	}
 

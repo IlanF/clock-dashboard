@@ -17,11 +17,11 @@ The OS was set to launch the app on startup.
 
 ## Live Development
 
-To run in live development mode, run `wails dev` in the project directory. This will run a Vite development
-server that will provide very fast hot reload of your frontend changes. If you want to develop in a browser
-and have access to your Go methods, there is also a dev server that runs on http://localhost:34115. Connect
-to this in your browser, and you can call your Go code from devtools.
+Install the Wails v3 CLI (`go install github.com/wailsapp/wails/v3/cmd/wails3@v3.0.0`), then run `wails3 dev`
+in the project directory. This runs a Vite development server with hot reload of your frontend changes.
 
 ## Building
 
-To build a redistributable, production mode package, use `wails build`.
+To build a production binary, use `wails3 build` (output goes to `bin/`).
+Pass `VERSION=x.y.z` to embed the version used by the self-updater, e.g. `wails3 build VERSION=0.1.6`.
+On Linux (Raspberry Pi) build with `EXTRA_TAGS=gtk3`, which needs `libgtk-3-dev` and `libwebkit2gtk-4.1-dev`.
