@@ -19,6 +19,7 @@ import (
 type AppSettings struct {
 	FirstRun       bool     `json:"first_run"`
 	OledMode       bool     `json:"oled_mode"`
+	Theme          string   `json:"theme"`
 	Lat            float64  `json:"lat"`
 	Lon            float64  `json:"lon"`
 	Locale         string   `json:"locale"`
@@ -119,6 +120,7 @@ func (a *App) ServiceStartup(ctx context.Context, options application.ServiceOpt
 	a.settings = AppSettings{
 		FirstRun:       true,
 		OledMode:       false,
+		Theme:          "dark",
 		Lat:            0,
 		Lon:            0,
 		Locale:         "en",

@@ -34,7 +34,7 @@
   }
 
   html {
-    @apply bg-slate-800 text-slate-200 subpixel-antialiased;
+    @apply bg-black text-slate-200 subpixel-antialiased;
   }
 }
 
@@ -120,121 +120,79 @@
 }
 
 
+/* Theme colors, switched by the class on the app root */
+.theme-dark {
+  --bg: #0b0e18;
+  --left: linear-gradient(160deg, #1c1d4f 0%, #3a1f5c 45%, #9b2f6f 100%);
+  --right: #161a2b;
+  --card: #20243a;
+  --card-border: #2e3350;
+  --highlight: #2d3150;
+  --text: #f1f5f9;
+  --muted: #8a93ad;
+  --soft: #c3c8d9;
+  --accent: #a99bff;
+  --on-accent: #1e1b4b;
+  --day: #f9a8d4;
+  --date-num: #a5b4fc;
+  --left-text: #e2e8f0;
+  --left-muted: #c4b5d9;
+  --left-button: rgb(255 255 255 / 0.1);
+  --icon-cloud: #cbd5e1;
+  --icon-cloud-back: #7c86a2;
+  --icon-moon: #c7d2fe;
+  --icon-snow: #f1f5f9;
+}
+.theme-oled {
+  --bg: #000;
+  --left: linear-gradient(160deg, #13142a 0%, #0b0b14 50%, #200d22 100%);
+  --right: #000;
+  --card: #111216;
+  --card-border: #22242c;
+  --highlight: #1c1c2e;
+  --text: #f1f5f9;
+  --muted: #8a93ad;
+  --soft: #c3c8d9;
+  --accent: #a99bff;
+  --on-accent: #1e1b4b;
+  --day: #f472b6;
+  --date-num: #a78bfa;
+  --left-text: #e2e8f0;
+  --left-muted: #b8bfd0;
+  --left-button: #16171d;
+  --icon-cloud: #cbd5e1;
+  --icon-cloud-back: #7c86a2;
+  --icon-moon: #c7d2fe;
+  --icon-snow: #f1f5f9;
+}
+.theme-light {
+  --bg: #e8ecf4;
+  --left: linear-gradient(160deg, #4f46e5 0%, #9a4fde 50%, #f0599a 100%);
+  --right: #ffffff;
+  --card: #f3f4f8;
+  --card-border: #d4d8e4;
+  --highlight: #ecebfb;
+  --text: #1e2232;
+  --muted: #6b7280;
+  --soft: #4b5163;
+  --accent: #5b4ddf;
+  --on-accent: #ffffff;
+  --day: #ffffff;
+  --date-num: #ffffff;
+  --left-text: #ffffff;
+  --left-muted: #ede4ff;
+  --left-button: rgb(255 255 255 / 0.18);
+  --icon-cloud: #94a3b8;
+  --icon-cloud-back: #b8c2d4;
+  --icon-moon: #7183e0;
+  --icon-snow: #64748b;
+}
+
 @layer components {
-  button {
-      @apply bg-gray-900 text-gray-100 px-4 py-1.5 rounded-sm border border-gray-800 mx-2 my-1 transition-colors hover:bg-gray-800;
+  input[type="text"], input[type="password"] {
+    @apply w-full rounded-xl border border-(--card-border) bg-(--card) px-3 py-2 text-base text-(--text) focus:border-(--accent) focus:ring-0;
   }
-  button.primary {
-      @apply bg-blue-700 text-gray-100 border-blue-600 hover:bg-blue-600;
-  }
-  button.danger {
-      @apply text-red-600 border-red-600 hover:bg-red-600 hover:text-red-50;
-  }
-
-
-  input, select, textarea {
-      @apply text-gray-900;
-  }
-  input:not([type="radio"]):not([type="checkbox"]), select, textarea {
-      @apply rounded-sm w-full;
-  }
-  input[type="radio"], input[type="checkbox"] {
-    @apply bg-blue-900 border-blue-700 checked:bg-blue-700 checked:border-blue-600;
-  }
-  label {
-      @apply block;
-  }
-
-
-
-  svg.lucide-sun {
-    @apply stroke-yellow-400
-  }
-  svg.lucide-sun circle {
-    @apply fill-yellow-400
-  }
-
-  svg.lucide-cloud-sun {
-    @apply stroke-yellow-400
-  }
-  svg.lucide-cloud-sun path:nth-child(5) {
-    @apply fill-yellow-400
-  }
-  svg.lucide-cloud-sun path:last-child {
-    @apply fill-white stroke-white
-  }
-
-  svg.lucide-cloudy {
-    @apply stroke-white
-  }
-  svg.lucide-cloudy path:first-child {
-    @apply fill-white
-  }
-  svg.lucide-cloudy path:last-child {
-    @apply stroke-slate-400 translate-x-[3px] translate-y-[-3px] rotate-12
-  }
-
-  svg.lucide-cloud-fog {
-    @apply stroke-slate-400
-  }
-  svg.lucide-cloud-fog path:not(:first-child) {
-    @apply stroke-blue-200
-  }
-
-  svg.lucide-cloud-drizzle {
-    @apply stroke-slate-400
-  }
-  svg.lucide-cloud-drizzle path:not(:first-child) {
-    @apply stroke-blue-400
-  }
-  svg.lucide-cloud-rain, svg.lucide-cloud-rain {
-    @apply stroke-slate-400
-  }
-  svg.lucide-cloud-rain path:not(:first-child), svg.lucide-cloud-rain path:not(:first-child) {
-    @apply stroke-blue-500
-  }
-
-  svg.lucide-cloud-snow {
-    @apply stroke-slate-400
-  }
-  svg.lucide-cloud-snow path:not(:first-child) {
-    @apply stroke-white
-  }
-
-  svg.lucide-cloud-lightning {
-    @apply stroke-slate-400
-  }
-  svg.lucide-cloud-lightning path:last-child {
-    @apply stroke-yellow-400
-  }
-
-  svg.lucide-sunrise {
-    @apply stroke-white
-  }
-  svg.lucide-sunrise path:nth-child(2),
-  svg.lucide-sunrise path:nth-child(3),
-  svg.lucide-sunrise path:nth-child(4),
-  svg.lucide-sunrise path:nth-child(5),
-  svg.lucide-sunrise path:nth-child(8)
-  {
-    @apply stroke-yellow-400
-  }
-  svg.lucide-sunrise path:nth-child(8) {
-    @apply fill-yellow-400
-  }
-
-  svg.lucide-sunset {
-    @apply stroke-white
-  }
-  svg.lucide-sunset path:nth-child(2),
-  svg.lucide-sunset path:nth-child(3),
-  svg.lucide-sunset path:nth-child(4),
-  svg.lucide-sunset path:nth-child(5),
-  svg.lucide-sunset path:nth-child(8)
-  {
-    @apply stroke-yellow-400
-  }
-  svg.lucide-sunset path:nth-child(8) {
-    @apply fill-yellow-400
+  input[type="checkbox"] {
+    @apply size-6 rounded-md border-(--card-border) bg-white text-(--accent) checked:border-(--accent) checked:bg-(--accent) focus:ring-0;
   }
 }
