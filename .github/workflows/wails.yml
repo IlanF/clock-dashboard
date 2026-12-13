@@ -80,7 +80,10 @@ jobs:
 
       - name: Install Wails CLI
         shell: bash
-        run: go install github.com/wailsapp/wails/v3/cmd/wails3@$(go list -m -f '{{.Version}}' github.com/wailsapp/wails/v3)
+        env:
+          # The CLI itself links WebKitGTK on Linux; build it against GTK3 like the app
+          CLI_TAGS: ${{ runner.os == 'Linux' && 'gtk3' || '' }}
+        run: go install -tags "$CLI_TAGS" github.com/wailsapp/wails/v3/cmd/wails3@$(go list -m -f '{{.Version}}' github.com/wailsapp/wails/v3)
 
       - name: Wails Build
         shell: bash

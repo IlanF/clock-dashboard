@@ -17,7 +17,7 @@ The OS was set to launch the app on startup.
 
 ## Live Development
 
-Install the Wails v3 CLI (`go install github.com/wailsapp/wails/v3/cmd/wails3@v3.0.0`), then run `wails3 dev`
+Install the Wails v3 CLI (`go install github.com/wailsapp/wails/v3/cmd/wails3@v3.0.0`; on Linux add `-tags gtk3`), then run `wails3 dev`
 in the project directory. This runs a Vite development server with hot reload of your frontend changes.
 
 ## Building
